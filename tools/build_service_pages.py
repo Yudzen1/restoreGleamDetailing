@@ -416,6 +416,9 @@ if __name__ == '__main__':
     urls = [(BASE, '1.0')] + [(BASE + s['slug'] + '.html', '0.8') for s in SERVICES]
     if os.path.exists('book.html'):
         urls.append((BASE + 'book.html', '0.9'))
+    for extra in ('privacy.html', 'terms.html'):
+        if os.path.exists(extra):
+            urls.append((BASE + extra, '0.3'))
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, p in urls:
