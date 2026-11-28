@@ -416,6 +416,8 @@ if __name__ == '__main__':
     urls = [(BASE, '1.0')] + [(BASE + s['slug'] + '.html', '0.8') for s in SERVICES]
     if os.path.exists('book.html'):
         urls.append((BASE + 'book.html', '0.9'))
+    if os.path.exists('fleet.html'):
+        urls.append((BASE + 'fleet.html', '0.7'))
     for extra in ('privacy.html', 'terms.html'):
         if os.path.exists(extra):
             urls.append((BASE + extra, '0.3'))
