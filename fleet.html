@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1YXYM2Y1Q7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-1YXYM2Y1Q7');
+    gtag('config', 'AW-18054578455');
+  </script>
+  <title>Fleet & Dealer Detailing Program | Restore Gleam Detailing</title>
+  <meta name="description" content="On-site detailing for used car dealers, rental fleets, limo and service fleets in Chicago and the North Shore. Recurring schedules, one trial vehicle to start." />
+  <link rel="canonical" href="https://restoregleam.vip/fleet.html" />
+  <meta name="theme-color" content="#07101f" />
+  <style>
+    :root{--bg:#07101f;--card:#0e1a30;--line:#22324f;--text:#eef3fb;--muted:#9fb0c9;--accent:#3aa0ff;--ok:#2ecc71;--warn:#ffb020}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+    header a{color:var(--text);text-decoration:none;font-weight:700}
+    header .call{color:var(--accent);font-weight:600}
+    main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+    h1{font-size:28px;margin:0 0 6px}
+    .sub{color:var(--muted);margin:0 0 24px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+    .card h2{font-size:18px;margin:0 0 14px}
+    .step{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#04101f;text-align:center;font-weight:700;margin-right:8px;line-height:26px;font-size:14px}
+    label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+    input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0a1528;color:var(--text);font:inherit}
+    textarea{min-height:80px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:560px){.row{grid-template-columns:1fr}}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#0a1528;color:var(--text);cursor:pointer;font:inherit;font-size:14px}
+    .chip[aria-pressed="true"]{background:var(--accent);color:#04101f;border-color:var(--accent);font-weight:700}
+    .btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#04101f;font-weight:800;font-size:17px;cursor:pointer}
+    .btn:disabled{opacity:.5;cursor:default}
+    .note{color:var(--muted);font-size:14px}
+    .est{background:#0a1528;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+    .msg{margin-top:14px;padding:14px;border-radius:10px;display:none}
+    .msg.ok{display:block;background:rgba(46,204,113,.12);border:1px solid var(--ok)}
+    .msg.err{display:block;background:rgba(255,176,32,.12);border:1px solid var(--warn)}
+    .hp{position:absolute;left:-9999px}
+  </style>
+</head>
+<body>
+<header>
+  <a href="https://restoregleam.vip/">Restore Gleam Detailing</a>
+  <a class="call" href="tel:+18479643474">(847) 964-3474</a>
+</header>
+<main>
+  <h1>Fleet &amp; dealer detailing</h1>
+  <p class="sub">On-site detailing for used car dealers, rental and Turo fleets, limo and service companies in Chicago and the North Shore. We come to your lot, work around your schedule and keep vehicles front-line ready.</p>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="note" style="color:var(--text)">1. Tell us about your vehicles below.<br>2. We detail one trial vehicle so you can judge the result.<br>3. If it fits, we set a recurring schedule (weekly, bi-weekly or on demand) with a simple per-vehicle rate agreed in advance.</p>
+    <p class="note">Typical work: trade-in and pre-sale reconditioning, interior deep cleaning, exterior wash &amp; wax, headlight restoration, paint polishing and ceramic protection for premium units, rental turnover cleaning.</p>
+  </div>
+
+  <form id="fl" class="card" novalidate>
+    <h2>Request a trial vehicle</h2>
+    <div class="row">
+      <div><label for="biz">Company name</label><input id="biz" required autocomplete="organization" /></div>
+      <div><label for="type">Business type</label>
+        <select id="type"><option>Used car dealer</option><option>New / luxury dealer</option><option>Rental / Turo fleet</option><option>Limo / transportation</option><option>Service fleet (vans, trucks)</option><option>Body shop</option><option>Other</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="count">Vehicles per month (approx.)</label><input id="count" inputmode="numeric" placeholder="10" /></div>
+      <div><label for="freq">Preferred schedule</label>
+        <select id="freq"><option>Weekly</option><option>Every 2 weeks</option><option>Monthly</option><option>On demand</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="name">Your name</label><input id="name" required autocomplete="name" /></div>
+      <div><label for="zip">Lot ZIP code</label><input id="zip" required inputmode="numeric" maxlength="10" /></div>
+    </div>
+    <div class="row">
+      <div><label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="tel" /></div>
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" /></div>
+    </div>
+    <label for="notes">Anything we should know? (optional)</label>
+    <textarea id="notes" placeholder="Mostly SUVs, need cars ready for weekend photos..."></textarea>
+    <input class="hp" id="hp" tabindex="-1" autocomplete="off" />
+    <button class="btn" id="go" type="submit" style="margin-top:14px">Request a trial vehicle</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+  <p class="note" style="text-align:center"><a href="book.html">Book a single vehicle</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+</main>
+<script>
+(function(){
+  var API='https://script.google.com/macros/s/AKfycbxhT55oiZDuvLfCWeIitxBlU5D1R8RikS0BjmEisOTlco4TuhTInvGxKmkSM90qqKmw0w/exec';
+  var f=document.getElementById('fl'), msg=document.getElementById('msg'), btn=document.getElementById('go');
+  function v(id){ return (document.getElementById(id).value||'').trim(); }
+  function track(n,p){ try{ gtag('event', n, p||{}); }catch(e){} }
+  f.addEventListener('submit', function(ev){
+    ev.preventDefault(); if(btn.disabled) return;
+    if(!v('biz')||!v('name')||!v('phone')||!v('zip')){ msg.className='msg err'; msg.textContent='Please fill in company, your name, phone and ZIP.'; return; }
+    var d={ name: v('name')+' ('+v('biz')+')', phone:v('phone'), email:v('email'), service:'Fleet / Dealer program',
+      vehicle: v('type')+(v('count')?', ~'+v('count')+' vehicles/month':''), zip:v('zip'),
+      notes: 'B2B trial request. Company: '+v('biz')+'. Type: '+v('type')+'. Schedule: '+v('freq')+'. '+v('notes'),
+      company: v('hp'), source:'Fleet page' };
+    btn.disabled=true; btn.textContent='Sending...';
+    fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)})
+      .then(function(r){return r.json();}).then(function(res){
+        if(res&&res.status==='ok'){ msg.className='msg ok'; msg.textContent='Thanks! We will call you within one business day to set up a trial vehicle.'; btn.textContent='Request sent';
+          track('generate_lead',{service:'fleet',method:'fleet_form'}); track('conversion',{send_to:'AW-18054578455/mdRpCI_55LgdEJeCjKFD',value:1.0,currency:'USD'}); }
+        else throw new Error('rejected');
+      }).catch(function(){ msg.className='msg err'; msg.textContent='Could not send automatically. Please call or text (847) 964-3474.'; btn.disabled=false; btn.textContent='Request a trial vehicle'; });
+  });
+})();
+</script>
+</body>
+</html>
