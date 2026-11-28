@@ -179,12 +179,13 @@ function bkHtml_(title, body) {
 }
 function bkBtn_(href, label) { return '<p><a href="' + bkEsc_(href) + '" target="_top" style="display:inline-block;padding:12px 18px;background:#1a73e8;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">' + bkEsc_(label) + '</a></p>'; }
 function bkProps_() { return PropertiesService.getScriptProperties(); }
+// Внимание: параметры c и sid зарезервированы Apps Script — используем k.
 function bkGetRef_(prefix, token) {
   if (!token || !/^[a-f0-9]{32}$/.test(token)) return null;
   const raw = bkProps_().getProperty(prefix + token);
   return raw ? JSON.parse(raw) : null;
 }
-function bkManageUrl_(ct) { return BK.WEB_APP + '?action=manage&c=' + ct; }
+function bkManageUrl_(ct) { return BK.WEB_APP + '?action=manage&k=' + ct; }
 
 /** Маршрутизация GET-запросов веб-приложения (вызывается из doGet). */
 function bkHandleGet_(e) {
@@ -200,10 +201,10 @@ function bkHandleGet_(e) {
     }
   }
   if (p.action === 'confirm' || p.action === 'decline') return bkOwnerAction_(p.action, p.t, p.go);
-  if (p.action === 'verify') return bkVerify_(p.c);
-  if (p.action === 'manage') return bkManage_(p.c);
-  if (p.action === 'cancel') return bkCustomerCancel_(p.c, p.go);
-  if (p.action === 'unsub') return bkUnsub_(p.c);
+  if (p.action === 'verify') return bkVerify_(p.k);
+  if (p.action === 'manage') return bkManage_(p.k);
+  if (p.action === 'cancel') return bkCustomerCancel_(p.k, p.go);
+  if (p.action === 'unsub') return bkUnsub_(p.k);
   return null;
 }
 
@@ -298,7 +299,7 @@ function bkBook_(data) {
     const hours = Number(set['Email verify window (hours)']) || 2;
     bkMailCustomer_(b.email, 'Please confirm your booking request — Restore Gleam Detailing',
       'Hi ' + b.name + ',\n\nThanks for booking with Restore Gleam Detailing. Please confirm your request by opening this link within ' + hours + ' hours:\n' +
-      BK.WEB_APP + '?action=verify&c=' + ct + '\n\nService: ' + b.service + '\nWhen: ' + bkWhenEn_(start) + '\nWhere: ' + (b.address + ' ' + b.zip).trim() +
+      BK.WEB_APP + '?action=verify&k=' + ct + '\n\nService: ' + b.service + '\nWhen: ' + bkWhenEn_(start) + '\nWhere: ' + (b.address + ' ' + b.zip).trim() +
       '\n\nIf you did not request this, just ignore this email and the time will be released.\n\nRestore Gleam Detailing · ' + BK.PHONE);
     return bkJson_({ status: 'ok', verify: true, leadId: leadId, when: bkWhenEn_(start), hours: hours });
   } finally {
@@ -438,10 +439,10 @@ function bkManage_(ct) {
   const canChange = i.start.getTime() - Date.now() > cutoff * 3600000;
   const st = { 'CONFIRMED': 'Confirmed', 'PENDING OWNER': 'Requested — waiting for our confirmation', 'PENDING VERIFY': 'Waiting for your email confirmation' }[i.d['Status']] || i.d['Status'];
   let body = '<p><b>' + bkEsc_(i.service) + '</b><br>' + bkEsc_(bkWhenEn_(i.start)) + '<br>' + bkEsc_(i.where) + '<br>Status: ' + bkEsc_(st) + '</p>';
-  if (i.d['Status'] === 'PENDING VERIFY') body += bkBtn_(BK.WEB_APP + '?action=verify&c=' + ct, 'Confirm my request');
+  if (i.d['Status'] === 'PENDING VERIFY') body += bkBtn_(BK.WEB_APP + '?action=verify&k=' + ct, 'Confirm my request');
   if (canChange) {
     body += bkBtn_(BK.BOOK_URL + '?service=' + encodeURIComponent(i.service) + '&r=' + ct, 'Pick a new time') +
-      '<p><a href="' + BK.WEB_APP + '?action=cancel&c=' + ct + '" target="_top">Cancel this appointment</a></p>';
+      '<p><a href="' + BK.WEB_APP + '?action=cancel&k=' + ct + '" target="_top">Cancel this appointment</a></p>';
   } else {
     body += '<p>Your appointment is less than ' + cutoff + ' hours away. To change it, please call or text ' + BK.PHONE + '.</p>';
   }
@@ -455,7 +456,7 @@ function bkCustomerCancel_(ct, go) {
   const i = bkInfo_(ev);
   const cutoff = Number(bkSettings_()['Customer cancel cutoff (hours)']) || 12;
   if (i.start.getTime() - Date.now() <= cutoff * 3600000) return bkHtml_('Please call us', 'Your appointment is less than ' + cutoff + ' hours away. Please call or text ' + BK.PHONE + ' to change it.');
-  if (go !== '1') return bkHtml_('Cancel appointment?', '<p>' + bkEsc_(i.service + ' — ' + bkWhenEn_(i.start)) + '</p>' + bkBtn_(BK.WEB_APP + '?action=cancel&c=' + ct + '&go=1', 'Yes, cancel it'));
+  if (go !== '1') return bkHtml_('Cancel appointment?', '<p>' + bkEsc_(i.service + ' — ' + bkWhenEn_(i.start)) + '</p>' + bkBtn_(BK.WEB_APP + '?action=cancel&k=' + ct + '&go=1', 'Yes, cancel it'));
   ev.deleteEvent();
   bkProps_().deleteProperty('cu_' + ct);
   if (ref.ot) bkProps_().deleteProperty('bk_' + ref.ot);
@@ -535,7 +536,7 @@ function bookingHourly() {
     bkMailCustomer_(i.email, 'Time for a refresh? — Restore Gleam Detailing',
       'Hi ' + i.name + ',\n\nIt has been about three months since your ' + i.service + '. If your vehicle could use a refresh, you can pick an open time here:\n' + BK.BOOK_URL +
       '\n\nWe come to your home or office in Chicago and the North Shore.\n\nRestore Gleam Detailing · ' + BK.PHONE +
-      '\n\nDon\'t want these reminders? ' + BK.WEB_APP + '?action=unsub&c=' + i.d['Cust']);
+      '\n\nDon\'t want these reminders? ' + BK.WEB_APP + '?action=unsub&k=' + i.d['Cust']);
     ev.setDescription(desc + '\nMaintenance: sent ' + bkFmt_(now, 'yyyy-MM-dd'));
   });
   if (String(set['Follow-up emails']).toUpperCase() === 'YES') bkFollowUps_(now);
