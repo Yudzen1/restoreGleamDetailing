@@ -80,7 +80,7 @@ function bkSettings_() {
   const out = {};
   BK_DEFAULT_SETTINGS.forEach(r => out[r[0]] = r[1]);
   const s = bkSs_().getSheetByName(BK.SETTINGS_TAB);
-  if (s) s.getDataRange().getValues().slice(1).forEach(r => { if (r[0]) out[String(r[0]).trim()] = String(r[1]).trim(); });
+  if (s) s.getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[0]) out[String(r[0]).trim()] = String(r[1]).trim(); });
   return out;
 }
 
