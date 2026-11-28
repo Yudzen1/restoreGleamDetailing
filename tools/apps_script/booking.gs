@@ -308,6 +308,7 @@ function bkOwnerAction_(action, token) {
 function bookingHourly() {
   const now = new Date();
   const cal = bkCal_();
+  if (bkFmt_(now, 'H') === '7') bkOwnerAgenda_(now, cal);
   const evs = cal.getEvents(now, new Date(now.getTime() + 2 * 86400000));
   evs.forEach(ev => {
     const desc = ev.getDescription() || '';
@@ -360,4 +361,15 @@ function bkFollowUps_(now) {
     bkMailCustomer_(email, send === 1 ? 'Your ' + svc + ' request — pick a time' : 'Still interested in ' + svc + '?', body);
     sheet.getRange(i + 1, 17).setValue('Email ' + send + ' sent ' + bkFmt_(now, 'yyyy-MM-dd'));
   }
+}
+
+/** В 7:00 — план дня владельцу: записи на сегодня и неподтверждённые брони. */
+function bkOwnerAgenda_(now, cal) {
+  const dayStart = bkParse_(bkFmt_(now, 'yyyy-MM-dd') + ' 00:00');
+  const today = cal.getEvents(dayStart, new Date(dayStart.getTime() + 86400000)).filter(e => (e.getDescription() || '').indexOf('Lead ID: ') >= 0);
+  const pending = cal.getEvents(now, new Date(now.getTime() + 30 * 86400000)).filter(e => /Status: PENDING OWNER/.test(e.getDescription() || ''));
+  if (!today.length && !pending.length) return;
+  const line = e => { const d = bkParseDesc_(e.getDescription()); return bkFmt_(e.getStartTime(), 'dd.MM HH:mm') + ' — ' + e.getTitle() + '\n   ' + (d['Phone'] || '') + ' · ' + (d['Address / ZIP'] || '') + ' · ' + (d['Vehicle'] || ''); };
+  MailApp.sendEmail({ to: CONFIG.OWNER_COPY_EMAIL, subject: '📋 Restore Gleam: сегодня ' + today.length + ' записей, ждут подтверждения ' + pending.length,
+    body: 'СЕГОДНЯ:\n' + (today.map(line).join('\n') || '—') + '\n\nЖДУТ ВАШЕГО ПОДТВЕРЖДЕНИЯ (ссылки — в письмах «🗓 Подтвердите запись»):\n' + (pending.map(line).join('\n') || '—') });
 }
