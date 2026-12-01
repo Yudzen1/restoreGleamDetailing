@@ -129,6 +129,7 @@
   var API = 'https://script.google.com/macros/s/AKfycbxhT55oiZDuvLfCWeIitxBlU5D1R8RikS0BjmEisOTlco4TuhTInvGxKmkSM90qqKmw0w/exec';
   var f = document.getElementById('bk'), daysEl = document.getElementById('days'), timesEl = document.getElementById('times');
   var note = document.getElementById('slotsNote'), est = document.getElementById('est'), btn = document.getElementById('submit'), msg = document.getElementById('msg');
+  var availabilityVersion = 0, submitting = false, submitted = false;
   var data = null, day = '', time = '', loadedAt = Date.now(), qs = new URLSearchParams(location.search), resched = qs.get('r') || '';
   var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function track(n,p){ try{ gtag('event', n, p||{}); }catch(e){} }
@@ -141,45 +142,57 @@
     if(data && !keys.length){ note.textContent='No open times in the next few weeks for this service. Please call or text (847) 964-3474.'; }
     keys.forEach(function(k){ daysEl.appendChild(chip(fmtDay(k), k, k===day, function(v){ day=v; time=''; render(); })); });
     if(day && data.days[day]){ data.days[day].forEach(function(t){ timesEl.appendChild(chip(fmtTime(t), t, t===time, function(v){ time=v; render(); })); }); }
-    btn.disabled = !(day && time);
+    btn.disabled = submitting || submitted || !(day && time);
+    if(submitting || submitted) return;
     if(day && time){ btn.textContent = 'Request ' + fmtDay(day) + ' at ' + fmtTime(time); } else { btn.textContent='Request this time'; }
   }
   function load(){
-    var s=f.service.value; data=null; day=''; time=''; render();
+    var version = ++availabilityVersion;
+    var s=f.service.value; data=null; day=''; time=''; est.hidden=true; render();
     if(!s){ note.textContent='Choose a service first to see open times.'; est.hidden=true; return; }
     note.textContent='Loading open times…';
     var q = API+'?action=availability&service='+encodeURIComponent(s)+'&size='+encodeURIComponent(f.size.value)+'&condition='+encodeURIComponent(f.condition.value);
     fetch(q).then(function(r){ return r.json(); }).then(function(res){
+      if(version !== availabilityVersion) return;
       if(res.status!=='ok') throw new Error(res.message||'error');
       data=res; note.textContent='Estimated time on site: about '+res.durationHours+' h. Pick a day, then a start time.';
       est.hidden=false; est.textContent = res.estimate ? 'Estimated price: '+res.estimate : 'Price: we confirm the exact price after reviewing your vehicle details.';
       render();
-    }).catch(function(){ note.textContent='Could not load open times. Please call or text (847) 964-3474.'; });
+    }).catch(function(){ if(version !== availabilityVersion) return; note.textContent='Could not load open times. Please call or text (847) 964-3474.'; });
   }
   f.service.addEventListener('change', load); f.size.addEventListener('change', load); f.condition.addEventListener('change', load);
   var pre = qs.get('service'); if(pre){ f.service.value=pre; load(); }
   if(resched){ document.querySelector('h1').textContent='Pick a new time'; }
   f.addEventListener('submit', function(ev){
-    ev.preventDefault(); msg.className='msg';
+    ev.preventDefault();
+    if(submitting || submitted || !day || !time) return;
+    msg.className='msg';
     var d = { action:'book', service:f.service.value, vehicle:f.vehicle.value.trim(), size:f.size.value, condition:f.condition.value,
       notes:f.notes.value.trim(), address:f.address.value.trim(), zip:f.zip.value.trim(), name:f.name.value.trim(), phone:f.phone.value.trim(),
       email:f.email.value.trim(), date:day, time:time, company:f.company.value, source:'Website booking',
       consent: f.consent.checked ? 'yes' : '', ts: loadedAt, r: resched };
     if(!d.vehicle||!d.zip||!d.name||!d.phone||!d.email){ msg.className='msg err'; msg.textContent='Please fill in vehicle, ZIP, name, phone and email.'; return; }
-    btn.disabled=true; btn.textContent='Sending…';
+    submitting=true; btn.disabled=true; btn.textContent='Sending…';
     fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(d) })
       .then(function(r){ return r.json(); }).then(function(res){
         if(res.status==='ok'){
+          submitted=true; submitting=false;
           msg.className='msg ok';
-          msg.textContent = 'Almost done! Your time ('+fmtDay(day)+' at '+fmtTime(time)+') is held. Please open the email we just sent to '+d.email+' and tap the link within '+(res.hours||2)+' hours to confirm.';
+          msg.textContent = 'Almost done! Your time ('+fmtDay(d.date)+' at '+fmtTime(d.time)+') is held. Please open the email we just sent to '+d.email+' and tap the link within '+(res.hours||2)+' hours to confirm.';
           btn.textContent='Requested'; track('generate_lead',{service:d.service,method:'booking'});
           track('conversion',{send_to:'AW-18054578455/mdRpCI_55LgdEJeCjKFD',value:1.0,currency:'USD'});
         } else if(res.status==='exists'){
+          submitting=false;
           msg.className='msg err'; msg.textContent=res.message; btn.disabled=false; render();
         } else if(res.status==='taken'){
+          submitting=false;
           data.days=res.days||{}; day=''; time=''; render(); msg.className='msg err'; msg.textContent=res.message;
         } else { throw new Error(res.message||'error'); }
-      }).catch(function(e){ msg.className='msg err'; msg.textContent='Could not send automatically ('+(e.message||'error')+'). Please call or text (847) 964-3474.'; btn.disabled=false; render(); });
+      }).catch(function(){
+        submitting=false; submitted=true;
+        msg.className='msg err'; msg.textContent='We could not confirm whether your request was received. Please check your email before trying again, or call/text (847) 964-3474.';
+        btn.disabled=true; btn.textContent='Please check your email';
+      });
   });
 })();
 </script>
