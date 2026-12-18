@@ -586,6 +586,14 @@ document.getElementById('quote-form').addEventListener('submit', function(event)
     return;
   }
 
+  // Ask for vehicle details before creating a lead or starting follow-ups.
+  // Keep short model names, boat descriptions and fleet inquiries valid.
+  if (/^(?:(?:general|business|sales)\s+)?(?:inquiry|enquiry|question|quote|contact(?:\s+us)?|website|seo)[\s.!?]*$/i.test(d.vehicle)) {
+    out.textContent = 'Please enter the vehicle or boat you want detailed, such as a Toyota Camry or a 22 ft pontoon. For multiple vehicles, tell us what types you have.';
+    document.getElementById('quote-vehicle').focus();
+    return;
+  }
+
   const message = makeQuote(d);
   link.href = 'sms:+18479643474?body=' + encodeURIComponent(message);
 
